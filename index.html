@@ -150,9 +150,9 @@ td.c{text-align:center;white-space:nowrap}
 <main>
 <section class="band" id="timeline"><div class="wrap">
  <h2>협의 타임라인</h2>
- <p class="sub">간담회, 공문, 현장 모니터링, 시민 행사를 한 줄로 이었습니다. 갈색 점은 협의 방향이 바뀐 주요 기록입니다. 사진을 누르면 크게 볼 수 있습니다.</p>
+ <p class="sub">간담회, 공문, 현장 모니터링, 시민 행사를 한 줄로 이었습니다. 최근 기록부터 보여 주며, ‘과거순 보기’를 누르면 처음부터 차례로 읽을 수 있습니다. 갈색 점은 협의 방향이 바뀐 주요 기록입니다. 사진을 누르면 크게 볼 수 있습니다.</p>
  <div class="controls" id="cats"></div>
- <div class="controls"><input type="search" id="q" placeholder="검색 (예: 맹꽁이, 모감주나무, 펜스)" aria-label="타임라인 검색"><button class="chip" id="keyonly" aria-pressed="false">주요 기록만</button></div>
+ <div class="controls"><input type="search" id="q" placeholder="검색 (예: 맹꽁이, 모감주나무, 펜스)" aria-label="타임라인 검색"><button class="chip" id="keyonly" aria-pressed="false">주요 기록만</button><button class="chip" id="oldfirst" aria-pressed="false">과거순 보기</button></div>
  <ol class="tl" id="tl"><li class="empty">기록을 불러오는 중…</li></ol>
 </div></section>
 
@@ -264,7 +264,7 @@ td.c{text-align:center;white-space:nowrap}
   <p>이 아카이브는 원문 한글 문서의 본문·표·사진을 추출해 웹으로 옮긴 1차 공개본입니다. 공개에 앞서 개인정보를 보호하기 위해 <b>개인 이름은 성만 남기고 가렸고</b>(예: 이○○ 팀장), 개인 휴대전화·후원 계좌가 적힌 안내물, 서명이 담긴 공문, 메신저·민원 앱 화면 캡처, 워크숍 참석 명단, 어린이 얼굴이 가까이 나온 사진은 싣지 않았습니다. 기관명·직함·공식 공문 내용은 그대로 두었습니다.</p>
   <p>이 기록은 부천시 지속가능발전목표(B-SDGs)의 B-SDG 4(지속가능한 생태전환교육), 11(누구나 쓰는 녹지), 15(서식지 보전), 16(참여적 의사결정)과 맞닿아 있습니다. 유엔 지속가능발전목표(SDGs)를 부천의 현장에서 실천하는 기록입니다(Think globally, act locally). 자세한 내용은 <a href="purpose.html">의의와 목적</a>에 적었습니다. 한쪽의 주장을 대변하기보다, 사람과 맹꽁이를 비롯한 여러 생명이 함께 사는 방안을 시민·행정·사업시행자가 어떻게 찾아 왔는지 그 과정을 남기려는 기록입니다. 기록 대부분이 시민사회 쪽에서 작성된 자료라는 점을 함께 밝혀 둡니다. LH와 부천시의 입장은 해당 기관의 공문과 민원 답변을 출처로 달았고, 간담회 내용은 부천지속협이 작성한 회의 기록입니다.</p>
   <p>날짜는 부천지속협 「역곡습지 관련 협의과정」(2026. 11. 9.) 원문을 기준으로 했고, 요일도 원문 표기를 따랐습니다. 그 뒤의 기록(2026. 12. 19. 청소년 제안 등)은 해당 공문을 출처로 달았습니다. 내용 정정이나 사진 삭제 요청은 부천시지속가능발전협의회로 연락해 주세요.</p>
-  <p class="byline" style="margin-top:20px;font-size:14px">작성: 부천시지속가능발전협의회 이승훈 팀장 · 업로드: 2026. 12. 21.</p>
+  <p class="byline" style="margin-top:20px;font-size:14px">작성: 부천시지속가능발전협의회 이승훈 팀장 · 업로드: 2026. 12. 22.</p>
  </div>
  <img src="img/image91.jpg" alt="부천시지속가능발전협의회 로고">
 </div></footer>
@@ -275,14 +275,16 @@ td.c{text-align:center;white-space:nowrap}
 {
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let TL=[],cat='전체',keyOnly=false,q='';
+let TL=[],cat='전체',keyOnly=false,oldFirst=false,q='';
 const CATS=['전체','간담회·협의','공문·민원·답변','모니터링·현장활동','행사·교육·홍보','공사·현장 대응'];
 $('#cats').innerHTML=CATS.map(c=>`<button class="chip" data-c="${esc(c)}" aria-pressed="${c==='전체'}">${esc(c)}</button>`).join('');
 $('#cats').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cat=b.dataset.c;for(const x of $('#cats').children)x.setAttribute('aria-pressed',x===b);render()});
 $('#keyonly').addEventListener('click',e=>{keyOnly=!keyOnly;e.currentTarget.setAttribute('aria-pressed',keyOnly);render()});
+$('#oldfirst').addEventListener('click',e=>{oldFirst=!oldFirst;e.currentTarget.setAttribute('aria-pressed',oldFirst);render()});
 $('#q').addEventListener('input',e=>{q=e.target.value.trim();render()});
 function render(){
  const list=TL.filter(t=>(cat==='전체'||t.category===cat)&&(!keyOnly||t.key)&&(!q||(t.title+' '+t.details.join(' ')+' '+t.date_label).includes(q)));
+ if(oldFirst)list.reverse();
  $('#tl').innerHTML=list.length?list.map(t=>{
   const [d,...rest]=t.date_label.split(' / ');
   return `<li class="ev${t.key?' key':''}" id="${esc(t.id)}"><div class="when">${esc(t.date_label)}</div><div>
@@ -317,7 +319,7 @@ function vegRender(){const vq=$('#vq').value.trim();
  $('#veg tbody').innerHTML=VEG.filter(r=>!vq||r.join(' ').includes(vq)).map(r=>`<tr><td>${esc(r[0])}</td>${r.slice(1).map(v=>`<td class="c">${cell(v)}</td>`).join('')}</tr>`).join('')||'<tr><td colspan="5" class="empty">검색 결과가 없습니다.</td></tr>'}
 $('#vq').addEventListener('input',vegRender);
 (async()=>{
- try{const j=JSON.parse(await get('data/timeline.json'));TL=j.timeline;render()}catch(e){$('#tl').innerHTML='<li class="empty">기록을 불러오지 못했습니다. 새로고침해 주세요.</li>'}
+ try{const j=JSON.parse(await get('data/timeline.json'));TL=j.timeline.sort((a,b)=>b.date.localeCompare(a.date));render()}catch(e){$('#tl').innerHTML='<li class="empty">기록을 불러오지 못했습니다. 새로고침해 주세요.</li>'}
  try{VEG=parseCSV(await get('data/vegetation.csv')).slice(1).filter(r=>r[0]);vegRender();
   const n=new Set(VEG.map(r=>r[0])).size,per=[1,2,3,4].map(i=>VEG.filter(r=>r[i]).length);
   $('#vegcounts').innerHTML=`<span>기록된 종명 <b>${n}</b></span>`+['2025. 7. 22.','2025. 7. 30.','2025. 8. 31.','2026. 7. 29.'].map((d,i)=>`<span>${d} <b>${per[i]}</b></span>`).join('');
